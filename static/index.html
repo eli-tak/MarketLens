@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarketLens</title>
+<script src="/static/plotly.min.js"></script>
+<style>
+:root{--bg:#d9e0e8;--panel:#eaeff4;--ink:#1f2a37;--muted:#5a6878;--line:#c3ccd7;--a1:#2f6fa8;--a2:#2f8a68;--bad:#a73c3c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-size:20px;font-weight:700}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:7px 14px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600}
+nav a[aria-current="page"]{background:var(--a1);color:#fff}
+nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+#health{margin-left:auto;font-size:13px;color:var(--muted)}
+main{max-width:1120px;margin:0 auto;padding:18px 16px 48px}
+.page[hidden]{display:none}
+h2{margin:0 0 10px;font-size:20px}
+h3{margin:0 0 6px;font-size:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.muted{color:var(--muted);font-size:13px}
+select,input[type=text]{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#f6f8fa;color:var(--ink)}
+button{font:inherit;font-weight:600;padding:8px 16px;border:0;border-radius:8px;background:var(--a1);color:#fff;cursor:pointer}
+button.alt{background:#f6f8fa;color:var(--ink);border:1px solid var(--line);font-weight:500}
+button:disabled{opacity:.5;cursor:wait}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card .v{font-size:26px;font-weight:700}
+.up{color:var(--a2)}.down{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.chart{height:280px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
+.a th:first-child,.a td:first-child{background:#f6f8fa}
+th{color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px 14px}
+.chips label{display:flex;gap:5px;align-items:center;font-size:14px}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:8px 12px}
+legend{font-size:13px;color:var(--muted);padding:0 4px}
+#log{display:grid;gap:12px;margin-bottom:12px}
+.q{justify-self:end;background:var(--a1);color:#fff;padding:8px 12px;border-radius:12px 12px 2px 12px;max-width:85%}
+.a{background:#f6f8fa;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.a .text{font-size:16px;white-space:pre-wrap}
+.err{border-color:var(--bad);color:var(--bad)}
+.warn{color:#8a5a12;font-size:13px;margin:6px 0}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;font-size:14px}
+.pas{border-left:3px solid var(--line);padding:4px 10px;margin:6px 0;font-size:13px;white-space:pre-wrap}
+.ask{display:flex;gap:8px}.ask input{flex:1;min-width:0}
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+ul.notes{margin:6px 0 0 18px;padding:0;font-size:14px}
+.chartbox{margin-top:10px}
+/* ---- centered tables ---- */
+th,td{text-align:center}
+th:first-child,td:first-child{text-align:center}
+/* ---- compact Rankings table ---- */
+.rank-table{table-layout:fixed;width:100%;min-width:900px;font-size:12px}
+.rank-table th,.rank-table td{padding:6px 3px;white-space:normal;word-break:break-word;line-height:1.25}
+.rank-table th{font-size:11px;vertical-align:bottom}
+.rank-table th:first-child,.rank-table td:first-child{width:78px;position:static}
+.rank-table td .v{font-weight:600}
+.rank-table td .rk{font-size:10.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">MarketLens</div>
+  <nav aria-label="Pages">
+    <a href="#dashboard">Dashboard</a><a href="#assistant">AI Assistant</a>
+    <a href="#compare">Compare</a><a href="#rankings">Rankings</a>
+  </nav>
+  <div id="health" role="status">Checking services...</div>
+</header>
+<main>
+
+<section id="dashboard" class="page" hidden>
+  <div class="row"><h2 style="margin:0">Dashboard</h2>
+    <label class="muted" for="dCo">Company</label><select id="dCo"></select></div>
+  <div class="cards" id="dCards"></div>
+  <div class="grid2">
+    <div class="panel"><h3>Revenue (USD billions)</h3><div class="chart" id="dRev"></div></div>
+    <div class="panel"><h3>Net income (USD billions)</h3><div class="chart" id="dNi"></div></div>
+  </div>
+  <div class="panel"><h3>All financial data (USD millions; EPS in USD; shares in millions)</h3>
+    <div class="tw" id="dTable"></div>
+    <p class="warn">EPS and shares are as reported in each year's 10-K and are not adjusted for stock splits.</p></div>
+</section>
+
+<section id="assistant" class="page" hidden>
+  <h2>AI Assistant</h2>
+  <div class="panel">
+    <div class="samples" id="samples"></div>
+    <div id="log"></div>
+    <form class="ask" id="askForm">
+      <input type="text" id="qIn" maxlength="500" aria-label="Question" placeholder="Ask about revenue, risks... or add 'chart' to get a chart">
+      <button id="askBtn" type="submit">Ask</button>
+    </form>
+    <p class="muted">Answers come only from the database and the 10-K text. Use the words chart, plot or graph to get a chart. The local model can take up to a minute.</p>
+  </div>
+</section>
+
+<section id="compare" class="page" hidden>
+  <h2>Compare</h2>
+  <div class="panel">
+    <fieldset><legend>Companies</legend><div class="chips" id="cCos"></div></fieldset>
+    <div class="row">
+      <label class="muted" for="cFrom">From</label><select id="cFrom"></select>
+      <label class="muted" for="cTo">To</label><select id="cTo"></select>
+      <label class="muted" for="cType">Chart</label>
+      <select id="cType"><option value="line">Line</option><option value="bar">Bar</option></select>
+    </div>
+    <fieldset><legend>Features (USD billions unless stated)</legend><div class="chips" id="cBase"></div></fieldset>
+    <fieldset><legend>Calculated features</legend><div class="chips" id="cCalc"></div></fieldset>
+    <button id="cGo" type="button">Compare</button>
+    <span class="muted" id="cMsg"></span>
+  </div>
+  <div id="cWarn"></div>
+  <div class="grid2" id="cCharts"></div>
+  <div class="panel"><h3>Table</h3><div class="tw" id="cTable"></div></div>
+</section>
+
+<section id="rankings" class="page" hidden>
+  <h2>Rankings</h2>
+  <div class="row">
+    <label class="muted" for="rYear">Fiscal year</label><select id="rYear"></select>
+    <label class="muted" for="rMetric">Feature</label><select id="rMetric"></select>
+  </div>
+  <div id="rWarn"></div>
+  <div class="panel"><h3 id="rTitle"></h3><div class="chart" id="rChart"></div></div>
+  <div class="panel"><h3>All features, all companies (darker blue = better rank)</h3>
+    <div class="tw" id="rTable"></div>
+    <p class="muted">Rank 1 = highest value (lowest for Liabilities to assets). For size features such as Total liabilities, rank 1 means largest, not best.</p>
+    <p class="warn">EPS and Shares are as reported in each year's 10-K and are not adjusted for stock splits, so their ranks are not meaningful.</p></div>
+  <details class="panel" open><summary>Data notes</summary>
+    <ul class="notes">
+      <li>Fiscal year is the year of the period end date. NVIDIA FY2025 ended in January 2025.</li>
+      <li>Source: SEC EDGAR 10-K filings, fiscal years 2018 to 2025.</li>
+      <li>Amazon reports no total liabilities tag. It is calculated as total liabilities and equity minus equity.</li>
+      <li>EPS and shares are as reported each year, not adjusted for stock splits.</li>
+      <li>Margins, growth, ratios and chart values are calculated by the program, not by the language model.</li>
+    </ul></details>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NAMES={AAPL:'Apple',MSFT:'Microsoft',GOOGL:'Alphabet',AMZN:'Amazon',META:'Meta',NVDA:'NVIDIA',TSLA:'Tesla'};
+const TICKERS=Object.keys(NAMES), YEARS=[2018,2019,2020,2021,2022,2023,2024,2025];
+const BASE=[['revenue','Revenue'],['net_income','Net income'],['operating_income','Operating income'],['total_assets','Total assets'],['total_liabilities','Total liabilities'],['stockholders_equity',"Stockholders' equity"],['cash','Cash'],['eps_basic','EPS basic (USD)'],['eps_diluted','EPS diluted (USD)'],['shares_outstanding','Shares (millions)']];
+const CALC=[['net_margin','Net margin %'],['operating_margin','Operating margin %'],['revenue_growth','Revenue growth %'],['liabilities_to_assets','Liabilities to assets %']];
+const PAL=['#2f6fa8','#2f8a68','#c0792b','#8a5aa8','#c04f5f','#4a9aa8','#6b7a8a'];
+const INK='#1f2a37',LINE='#c3ccd7';
+
+async function api(path,opts){
+  let r,j=null;
+  try{r=await fetch(path,opts);}catch(e){throw new Error('Cannot reach the MarketLens server. Is uvicorn running?');}
+  try{j=await r.json();}catch(e){}
+  if(!r.ok){
+    const d=j&&(j.detail||j.error);
+    throw new Error(typeof d==='string'?d:(d?JSON.stringify(d):'HTTP '+r.status));
+  }
+  return j;
+}
+function layout(extra){return Object.assign({margin:{l:58,r:10,t:8,b:36},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:INK,size:12},xaxis:{type:'category',gridcolor:LINE},yaxis:{gridcolor:LINE,zerolinecolor:LINE},legend:{orientation:'h',y:-0.22}},extra||{});}
+function plot(id,data,extra){Plotly.react(id,data,layout(extra),{displayModeBar:false,responsive:true});}
+const num=(v,d=1)=>v==null?'N/A':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});
+const mil=v=>v==null?'N/A':num(v/1e6,0);
+const bil=v=>v==null?'N/A':'$'+num(v/1e9,1)+'B';
+/* fixed number of decimals, so 201 is shown as 201.0 */
+const fix=(v,d)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function fmtVal(v,unit){if(v==null)return 'N/A';if(unit==='%')return fix(v,2)+'%';if(unit==='USD per share')return fix(v,2);if(unit==='USD billions')return fix(v,1);return fix(v,0);}
+const SHORT_UNIT={'USD billions':'$B','USD per share':'$/share','millions of shares':'M shares','%':'%'};
+const shortLabel=l=>l.replace(' (year over year)','').replace("Stockholders' equity",'Equity').replace('Shares outstanding','Shares');
+function opts(sel,items,val){sel.innerHTML=items.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');if(val!=null)sel.value=val;}
+function warnBox(el,list){const w=[...new Set(list.filter(Boolean))];el.innerHTML=w.map(t=>`<p class="warn">Warning: ${esc(t)}</p>`).join('');}
+
+/* ---- shared by Compare and by charts inside AI Assistant answers ---- */
+function plotMetric(id,j,m,type){
+  const ts=Object.keys(j.companies);
+  if(j.mode==='bar_companies'){
+    plot(id,[{x:ts.map(t=>NAMES[t]||t),y:ts.map(t=>j.series[m.key][t][0]),type:'bar',
+      marker:{color:ts.map(t=>PAL[TICKERS.indexOf(t)])}}],{showlegend:false});
+    return;
+  }
+  const data=ts.map(t=>{
+    const c=PAL[TICKERS.indexOf(t)],y=j.series[m.key][t],name=NAMES[t]||t;
+    return type==='bar'
+      ?{x:j.years,y,name,type:'bar',marker:{color:c}}
+      :{x:j.years,y,name,type:'scatter',mode:'lines+markers',line:{color:c,width:2.5}};
+  });
+  plot(id,data,{barmode:'group'});
+}
+function seriesTable(j){
+  const ts=Object.keys(j.companies);
+  let h='<table><thead><tr><th>Company, FY</th>'+j.metrics.map(m=>`<th>${esc(m.label)}<br><span class="muted">${esc(m.unit)}</span></th>`).join('')+'</tr></thead><tbody>';
+  ts.forEach(t=>j.years.forEach((y,i)=>{
+    h+=`<tr><td>${esc(NAMES[t]||t)} ${y}</td>`+j.metrics.map(m=>`<td>${fmtVal(j.series[m.key][t][i],m.unit)}</td>`).join('')+'</tr>';
+  }));
+  return h+'</tbody></table>';
+}
+
+/* ---------------- Dashboard ---------------- */
+async function loadDashboard(){
+  const t=$('#dCo').value;
+  try{
+    const j=await api('/financials/'+t), rows=j.rows, last=rows[rows.length-1], prev=rows[rows.length-2];
+    const yoy=k=>{if(!prev||!prev[k]||last[k]==null)return '';const p=(last[k]/prev[k]-1)*100;return `<span class="${p>=0?'up':'down'}">${p>=0?'+':''}${num(p,1)}% vs FY${prev.fiscal_year}</span>`;};
+    $('#dCards').innerHTML=[['revenue','Revenue'],['net_income','Net income'],['total_assets','Total assets'],['cash','Cash']]
+      .map(([k,l])=>`<div class="card"><div class="muted">${l}, FY${last.fiscal_year}</div><div class="v">${bil(last[k])}</div><div class="muted">${yoy(k)}</div></div>`).join('');
+    const yrs=rows.map(r=>r.fiscal_year);
+    plot('dRev',[{x:yrs,y:rows.map(r=>r.revenue==null?null:r.revenue/1e9),type:'bar',marker:{color:'#2f6fa8'}}]);
+    plot('dNi',[{x:yrs,y:rows.map(r=>r.net_income==null?null:r.net_income/1e9),type:'scatter',mode:'lines+markers',line:{color:'#2f8a68',width:3}}]);
+    const cols=['revenue','net_income','operating_income','total_assets','total_liabilities','stockholders_equity','cash'];
+    $('#dTable').innerHTML='<table><thead><tr><th>FY</th>'+['Revenue','Net income','Op. income','Assets','Liabilities','Equity','Cash','EPS basic','EPS diluted','Shares'].map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'
+      +rows.map(r=>`<tr><td>${r.fiscal_year}</td>`+cols.map(c=>`<td>${mil(r[c])}</td>`).join('')+`<td>${r.eps_basic==null?'N/A':Number(r.eps_basic).toFixed(2)}</td><td>${r.eps_diluted==null?'N/A':Number(r.eps_diluted).toFixed(2)}</td><td>${mil(r.shares_outstanding)}</td></tr>`).join('')+'</tbody></table>';
+  }catch(e){$('#dCards').innerHTML=`<div class="panel err">${esc(e.message)}</div>`;}
+}
+function initDashboard(){opts($('#dCo'),TICKERS.map(t=>[t,`${NAMES[t]} (${t})`]),'AAPL');$('#dCo').onchange=loadDashboard;loadDashboard();}
+
+/* ---------------- AI Assistant ---------------- */
+let busy=false,chartN=0;
+const SAMPLES=["What was Apple's revenue and net income in fiscal year 2022?","How did NVIDIA's revenue change from fiscal 2023 to fiscal 2024?","Compare the total assets of Microsoft and Amazon in 2023.","What supply chain risks did Tesla describe in its 2024 10-K?","Plot Microsoft and Amazon revenue from 2020 to 2025","Chart the net margin of all companies in 2024"];
+function addLog(html,cls){const d=document.createElement('div');d.className=cls;d.innerHTML=html;$('#log').appendChild(d);d.scrollIntoView({block:'nearest'});return d;}
+function chartBlock(c){
+  let h='<div class="chartbox">';
+  c.metrics.forEach(m=>{m._id='ac-'+(++chartN);h+=`<h3>${esc(m.label)} (${esc(m.unit)})</h3><div class="chart" id="${m._id}"></div>`;});
+  h+='</div>';
+  const w=[...new Set(c.metrics.map(m=>m.warning).filter(Boolean))];
+  h+=w.map(t=>`<p class="warn">Warning: ${esc(t)}</p>`).join('');
+  h+=`<details open><summary>Values used</summary><div class="tw">${seriesTable(c)}</div></details>`;
+  return h;
+}
+function drawChart(c){c.metrics.forEach(m=>plotMetric(m._id,c,m,'line'));}
+function renderAnswer(j){
+  const rows=(j.rows||[]).slice(0,12);
+  let h=`<div class="text">${esc(j.answer)}</div>`;
+  if(j.chart)h+=chartBlock(j.chart);
+  if(j.chart&&j.notes&&j.notes.length)h+='<ul class="notes">'+j.notes.map(n=>`<li>${esc(n)}</li>`).join('')+'</ul>';
+  if(j.quality_problems&&j.quality_problems.length)h+=`<p class="warn">Check this answer: ${esc(j.quality_problems.join('; '))}</p>`;
+  if(rows.length){
+    h+=`<details open><summary>Financial data used (USD millions; EPS in USD; shares in millions)</summary><div class="tw"><table><thead><tr><th>Row</th><th>Revenue</th><th>Net income</th><th>Assets</th><th>Equity</th><th>EPS diluted</th><th>Shares</th></tr></thead><tbody>`
+     +rows.map(r=>`<tr><td>${esc(r.ticker)} FY${r.fiscal_year}</td><td>${mil(r.revenue)}</td><td>${mil(r.net_income)}</td><td>${mil(r.total_assets)}</td><td>${mil(r.stockholders_equity)}</td><td>${r.eps_diluted==null?'N/A':Number(r.eps_diluted).toFixed(2)}</td><td>${mil(r.shares_outstanding)}</td></tr>`).join('')
+     +`</tbody></table></div>${j.rows.length>12?`<p class="muted">${j.rows.length-12} more rows were sent to the model.</p>`:''}`;
+    if(j.changes&&j.changes.length)h+='<ul class="notes">'+j.changes.slice(0,6).map(c=>`<li>${esc(c)}</li>`).join('')+'</ul>';
+    h+='</details>';
+  }
+  if(j.passages&&j.passages.length)h+=`<details><summary>Passages from the 10-K (${j.passages.length})</summary>`+j.passages.map(p=>`<div class="pas"><b>[${esc(p.ref)}] ${esc(p.ticker)} FY${p.fiscal_year} ${esc(p.section)}</b> (score ${p.score})\n${esc(p.text)}</div>`).join('')+'</details>';
+  if(j.sources&&j.sources.length)h+='<details><summary>Sources</summary><ul class="notes">'+j.sources.slice(0,8).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join('')+'</ul></details>';
+  return h;
+}
+async function sendQ(q){
+  q=q.trim();if(busy||q.length<3)return;
+  busy=true;$('#askBtn').disabled=true;
+  addLog(esc(q),'q');
+  const wait=addLog('Thinking... the local model can take up to a minute.','a muted');
+  try{
+    const j=await api('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+    wait.className='a';wait.innerHTML=renderAnswer(j);
+    if(j.chart)drawChart(j.chart);
+  }catch(e){wait.className='a err';wait.textContent=e.message;}
+  finally{busy=false;$('#askBtn').disabled=false;}
+}
+function initAssistant(){
+  $('#samples').innerHTML=SAMPLES.map((s,i)=>`<button type="button" class="alt" data-i="${i}">${esc(s)}</button>`).join('');
+  $('#samples').onclick=e=>{const b=e.target.closest('button');if(b)sendQ(SAMPLES[+b.dataset.i]);};
+  $('#askForm').onsubmit=e=>{e.preventDefault();const q=$('#qIn').value;$('#qIn').value='';sendQ(q);};
+}
+
+/* ---------------- Compare ---------------- */
+function checks(el,items,sel){el.innerHTML=items.map(([v,t])=>`<label><input type="checkbox" value="${v}" ${sel.includes(v)?'checked':''}>${esc(t)}</label>`).join('');}
+const picked=el=>[...el.querySelectorAll('input:checked')].map(i=>i.value);
+async function runCompare(){
+  const ts=picked($('#cCos')),ms=[...picked($('#cBase')),...picked($('#cCalc'))];
+  const y0=+$('#cFrom').value,y1=+$('#cTo').value;
+  if(!ts.length||!ms.length||y0>y1){$('#cMsg').textContent='Pick at least one company and one feature, and make From <= To.';return;}
+  $('#cMsg').textContent='Loading...';
+  try{
+    const q=new URLSearchParams({tickers:ts.join(','),metrics:ms.join(','),from:y0,to:y1});
+    const j=await api('/compare?'+q);
+    $('#cMsg').textContent='';
+    warnBox($('#cWarn'),j.metrics.map(m=>m.warning&&`${m.label}: ${m.warning}`));
+    $('#cCharts').innerHTML=j.metrics.map(m=>`<div class="panel"><h3>${esc(m.label)} (${esc(m.unit)})</h3><div class="chart" id="cc-${m.key}"></div></div>`).join('');
+    const type=$('#cType').value;
+    j.metrics.forEach(m=>plotMetric('cc-'+m.key,j,m,type));
+    $('#cTable').innerHTML=seriesTable(j);
+  }catch(e){$('#cMsg').textContent=e.message;}
+}
+function initCompare(){
+  checks($('#cCos'),TICKERS.map(t=>[t,NAMES[t]]),['AAPL','MSFT','GOOGL']);
+  checks($('#cBase'),BASE,['revenue']);checks($('#cCalc'),CALC,['net_margin']);
+  opts($('#cFrom'),YEARS.map(y=>[y,y]),2020);opts($('#cTo'),YEARS.map(y=>[y,y]),2025);
+  $('#cGo').onclick=runCompare;runCompare();
+}
+
+/* ---------------- Rankings (compact table) ---------------- */
+async function loadRankings(){
+  try{
+    const j=await api(`/rankings?year=${$('#rYear').value}&metric=${$('#rMetric').value}`);
+    const m=j.metric,unit=m.unit;
+    $('#rTitle').textContent=`${m.label} (${unit}), FY${j.year}`;
+    warnBox($('#rWarn'),[m.warning&&`${m.label}: ${m.warning}`]);
+    const have=j.ranking.filter(r=>r.value!=null);
+    plot('rChart',[{type:'bar',orientation:'h',x:have.map(r=>r.value),y:have.map(r=>NAMES[r.ticker]),marker:{color:'#2f6fa8'},text:have.map(r=>fmtVal(r.value,unit)),textposition:'auto'}],{yaxis:{autorange:'reversed',type:'category'},xaxis:{gridcolor:LINE},margin:{l:90,r:20,t:8,b:30}});
+    let h='<table class="rank-table"><thead><tr><th>Company</th>'
+      +j.metrics.map(x=>`<th title="${esc(x.label+' ('+x.unit+')')}">${esc(shortLabel(x.label))}<br><span class="muted">${esc(SHORT_UNIT[x.unit]||x.unit)}</span></th>`).join('')
+      +'</tr></thead><tbody>';
+    j.table.forEach(r=>{
+      h+=`<tr><td>${esc(NAMES[r.ticker])}</td>`+j.metrics.map(x=>{
+        const c=r.values[x.key];
+        if(c.value==null)return '<td>N/A</td>';
+        const a=0.5-(c.rank-1)*0.07;
+        return `<td style="background:rgba(47,111,168,${Math.max(a,0.04).toFixed(2)})"><div class="v">${fmtVal(c.value,x.unit)}</div><div class="rk">#${c.rank}</div></td>`;
+      }).join('')+'</tr>';
+    });
+    $('#rTable').innerHTML=h+'</tbody></table>';
+  }catch(e){$('#rTitle').textContent=e.message;}
+}
+function initRankings(){
+  opts($('#rYear'),YEARS.map(y=>[y,y]),2025);
+  opts($('#rMetric'),[...BASE,...CALC].map(([k,l])=>[k,l]),'revenue');
+  $('#rYear').onchange=loadRankings;$('#rMetric').onchange=loadRankings;loadRankings();
+}
+
+/* ---------------- router + health ---------------- */
+const INIT={dashboard:initDashboard,assistant:initAssistant,compare:initCompare,rankings:initRankings},done={};
+function route(){
+  const p=INIT[(location.hash||'#dashboard').slice(1)]?(location.hash||'#dashboard').slice(1):'dashboard';
+  document.querySelectorAll('.page').forEach(s=>s.hidden=s.id!==p);
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(!done[p]){done[p]=true;INIT[p]();}
+  else document.querySelectorAll('#'+p+' .chart').forEach(c=>{try{Plotly.Plots.resize(c);}catch(e){}});
+}
+async function checkHealth(){
+  try{
+    const j=await api('/health'),bad=Object.entries(j.checks).filter(([k,v])=>!v.ok).map(([k])=>k);
+    $('#health').textContent=bad.length?'Problem with: '+bad.join(', '):'All services OK';
+    $('#health').style.color=bad.length?'#a73c3c':'#2f8a68';
+  }catch(e){$('#health').textContent='Server not reachable';$('#health').style.color='#a73c3c';}
+}
+window.addEventListener('hashchange',route);
+route();checkHealth();
+</script>
+</body>
+</html>

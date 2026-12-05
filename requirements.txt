@@ -1,0 +1,11 @@
+requests
+python-dotenv
+beautifulsoup4
+lxml
+psycopg[binary]
+sentence-transformers
+chromadb
+fastapi
+uvicorn
+pytest
+httpx

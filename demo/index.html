@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarketLens (demo)</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">MarketLens</div>
+  <nav aria-label="Pages">
+    <a href="#dashboard">Dashboard</a><a href="#assistant">AI Assistant</a>
+    <a href="#compare">Compare</a><a href="#rankings">Rankings</a>
+  </nav>
+  <div id="health" role="status">Demo: recorded data</div>
+</header>
+<main>
+
+<section id="dashboard" class="page" hidden>
+  <div class="row"><h2 style="margin:0">Dashboard</h2>
+    <label class="muted" for="dCo">Company</label><select id="dCo"></select></div>
+  <div class="cards" id="dCards"></div>
+  <div class="grid2">
+    <div class="panel"><h3>Revenue (USD billions)</h3><div class="chart" id="dRev"></div></div>
+    <div class="panel"><h3>Net income (USD billions)</h3><div class="chart" id="dNi"></div></div>
+  </div>
+  <div class="panel"><h3>All financial data (USD millions; EPS in USD; shares in millions)</h3>
+    <div class="tw" id="dTable"></div>
+    <p class="warn">EPS and shares are as reported in each year's 10-K and are not adjusted for stock splits.</p></div>
+</section>
+
+<section id="assistant" class="page" hidden>
+  <h2>AI Assistant</h2>
+  <div class="banner"><b>Demo with recorded answers.</b> These answers were recorded from the full app (PostgreSQL + Chroma + a local Ollama model). Click an example question. Any other question needs the full app.</div>
+  <div class="panel">
+    <div class="samples" id="samples"></div>
+    <div id="log"></div>
+    <form class="ask" id="askForm">
+      <input type="text" id="qIn" maxlength="500" aria-label="Question" placeholder="Click an example above (free typing works only in the full app)">
+      <button id="askBtn" type="submit">Ask</button>
+    </form>
+  </div>
+</section>
+
+<section id="compare" class="page" hidden>
+  <h2>Compare</h2>
+  <div class="panel">
+    <fieldset><legend>Companies</legend><div class="chips" id="cCos"></div></fieldset>
+    <div class="row">
+      <label class="muted" for="cFrom">From</label><select id="cFrom"></select>
+      <label class="muted" for="cTo">To</label><select id="cTo"></select>
+      <label class="muted" for="cType">Chart</label>
+      <select id="cType"><option value="line">Line</option><option value="bar">Bar</option></select>
+    </div>
+    <fieldset><legend>Features (USD billions unless stated)</legend><div class="chips" id="cBase"></div></fieldset>
+    <fieldset><legend>Calculated features</legend><div class="chips" id="cCalc"></div></fieldset>
+    <button id="cGo" type="button">Compare</button>
+    <span class="muted" id="cMsg"></span>
+  </div>
+  <div id="cWarn"></div>
+  <div class="grid2" id="cCharts"></div>
+  <div class="panel"><h3>Table</h3><div class="tw" id="cTable"></div></div>
+</section>
+
+<section id="rankings" class="page" hidden>
+  <h2>Rankings</h2>
+  <div class="row">
+    <label class="muted" for="rYear">Fiscal year</label><select id="rYear"></select>
+    <label class="muted" for="rMetric">Feature</label><select id="rMetric"></select>
+  </div>
+  <div id="rWarn"></div>
+  <div class="panel"><h3 id="rTitle"></h3><div class="chart" id="rChart"></div></div>
+  <div class="panel"><h3>All features, all companies (darker blue = better rank)</h3>
+    <div class="tw" id="rTable"></div>
+    <p class="muted">Rank 1 = highest value (lowest for Liabilities to assets). For size features such as Total liabilities, rank 1 means largest, not best.</p>
+    <p class="warn">EPS and Shares are as reported in each year's 10-K and are not adjusted for stock splits, so their ranks are not meaningful.</p></div>
+  <details class="panel" open><summary>Data notes</summary>
+    <ul class="notes">
+      <li>Fiscal year is the year of the period end date. NVIDIA FY2025 ended in January 2025.</li>
+      <li>Source: SEC EDGAR 10-K filings, fiscal years 2018 to 2025.</li>
+      <li>Amazon reports no total liabilities tag. It is calculated as total liabilities and equity minus equity.</li>
+      <li>EPS and shares are as reported each year, not adjusted for stock splits.</li>
+      <li>Margins, growth, ratios and chart values are calculated by the program, not by the language model.</li>
+    </ul></details>
+</section>
+</main>
+<script src="js/plotly.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

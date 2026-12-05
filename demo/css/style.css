@@ -1,0 +1,61 @@
+:root{--bg:#d9e0e8;--panel:#eaeff4;--ink:#1f2a37;--muted:#5a6878;--line:#c3ccd7;--a1:#2f6fa8;--a2:#2f8a68;--bad:#a73c3c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-size:20px;font-weight:700}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:7px 14px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600}
+nav a[aria-current="page"]{background:var(--a1);color:#fff}
+nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+#health{margin-left:auto;font-size:13px;color:var(--muted)}
+main{max-width:1120px;margin:0 auto;padding:18px 16px 48px}
+.page[hidden]{display:none}
+h2{margin:0 0 10px;font-size:20px}
+h3{margin:0 0 6px;font-size:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.banner{background:#f3ead2;border:1px solid #d9c58a;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.muted{color:var(--muted);font-size:13px}
+select,input[type=text]{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#f6f8fa;color:var(--ink)}
+button{font:inherit;font-weight:600;padding:8px 16px;border:0;border-radius:8px;background:var(--a1);color:#fff;cursor:pointer}
+button.alt{background:#f6f8fa;color:var(--ink);border:1px solid var(--line);font-weight:500}
+button:disabled{opacity:.5;cursor:wait}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card .v{font-size:26px;font-weight:700}
+.up{color:var(--a2)}.down{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.chart{height:280px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
+.a th:first-child,.a td:first-child{background:#f6f8fa}
+th{color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px 14px}
+.chips label{display:flex;gap:5px;align-items:center;font-size:14px}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:8px 12px}
+legend{font-size:13px;color:var(--muted);padding:0 4px}
+#log{display:grid;gap:12px;margin-bottom:12px}
+.q{justify-self:end;background:var(--a1);color:#fff;padding:8px 12px;border-radius:12px 12px 2px 12px;max-width:85%}
+.a{background:#f6f8fa;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.a .text{font-size:16px;white-space:pre-wrap}
+.err{border-color:var(--bad);color:var(--bad)}
+.warn{color:#8a5a12;font-size:13px;margin:6px 0}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;font-size:14px}
+.pas{border-left:3px solid var(--line);padding:4px 10px;margin:6px 0;font-size:13px;white-space:pre-wrap}
+.ask{display:flex;gap:8px}.ask input{flex:1;min-width:0}
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+ul.notes{margin:6px 0 0 18px;padding:0;font-size:14px}
+.chartbox{margin-top:10px}
+/* ---- centered tables ---- */
+th,td{text-align:center}
+th:first-child,td:first-child{text-align:center}
+
+/* ---- compact Rankings table ---- */
+.rank-table{table-layout:fixed;width:100%;min-width:900px;font-size:12px}
+.rank-table th,.rank-table td{padding:6px 3px;white-space:normal;word-break:break-word;line-height:1.25}
+.rank-table th{font-size:11px;vertical-align:bottom}
+.rank-table th:first-child,.rank-table td:first-child{width:78px;position:static}
+.rank-table td .v{font-weight:600}
+.rank-table td .rk{font-size:10.5px;color:var(--muted)}
