@@ -7,7 +7,7 @@ no API keys, no paid services, no internet needed after setup.
 
 **Pages:** Dashboard, AI Assistant (text answers and charts), Compare, Rankings.
 
-**Live demo:** https://eli-tak.github.io/MarketLens/demo/
+**Live demo:** https://eli-tak.github.io/MarketLens/
 
 The demo runs in the browser with no server. Dashboard, Compare and Rankings use the real data.
 The AI Assistant shows recorded answers; free questions work only in the full app (see Quick start).
