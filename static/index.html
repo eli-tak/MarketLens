@@ -65,6 +65,19 @@ th:first-child,td:first-child{text-align:center}
 .rank-table th:first-child,.rank-table td:first-child{width:78px;position:static}
 .rank-table td .v{font-weight:600}
 .rank-table td .rk{font-size:10.5px;color:var(--muted)}
+/* ---- responsive fixes (phones and tablets) ---- */
+.grid2{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
+#log{grid-template-columns:minmax(0,1fr)}
+.rank-table th:first-child,.rank-table td:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+.rank-table th{word-break:normal;overflow-wrap:normal;hyphens:auto}
+@media (max-width:600px){
+  .top{padding:10px 12px}
+  #health{margin-left:0;width:100%}
+  main{padding:12px 10px 32px}
+  .chart{height:240px}
+  .card .v{font-size:22px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
 </style>
 </head>
 <body>
